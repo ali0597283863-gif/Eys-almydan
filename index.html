@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عين الميدان</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f2f4f7}
+h1{background:#1b5e8c;color:#fff;margin:0;padding:16px;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.cat{background:#fff;border-radius:12px;padding:20px 8px;text-align:center;font-size:16px;border:2px solid #1b5e8c}
+.cat span{display:block;font-size:36px}
+#form{display:none;padding:12px}
+textarea{width:100%;height:100px;font-size:16px;box-sizing:border-box}
+button{font-size:16px;padding:12px;margin:6px 0;width:100%;border-radius:8px;border:0;background:#1b5e8c;color:#fff}
+button.g{background:#777}
+img{max-width:100%;border-radius:8px}
+.item{background:#fff;margin:8px 12px;padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<h1>عين الميدان</h1>
+<div id="home">
+<div class="grid" id="cats"></div>
+<h3 style="margin:8px 12px">الملاحظات المحفوظة</h3>
+<div id="list"></div>
+</div>
+<div id="form">
+<h2 id="ct"></h2>
+<input type="file" id="photo" accept="image/*" capture="environment">
+<img id="prev">
+<textarea id="note" placeholder="اكتب الملاحظة أو استخدم المايك في لوحة المفاتيح"></textarea>
+<button onclick="save()">حفظ</button>
+<button class="g" onclick="back()">رجوع</button>
+</div>
+<script>
+const C=[["🧹","النظافة"],["🛣️","البنية التحتية"],["🔧","الصيانة والتشغيل"],["🚧","الحواجز الخرسانية والجهات الحكومية"]];
+let cur="",img="";
+const $=id=>document.getElementById(id);
+function get(){return JSON.parse(localStorage.getItem("notes")||"[]")}
+C.forEach(c=>{const d=document.createElement("div");d.className="cat";d.innerHTML="<span>"+c[0]+"</span>"+c[1];d.onclick=()=>open(c[1]);$("cats").appendChild(d)});
+function open(n){cur=n;img="";$("ct").textContent=n;$("note").value="";$("prev").src="";$("photo").value="";$("home").style.display="none";$("form").style.display="block"}
+function back(){$("form").style.display="none";$("home").style.display="block";show()}
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/im.width),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);img=c.toDataURL("image/jpeg",0.6);$("prev").src=img};im.src=r.result};r.readAsDataURL(f)};
+function save(){
+const go=(loc)=>{const a=get();a.unshift({cat:cur,text:$("note").value,img:img,time:new Date().toLocaleString("ar-SA"),loc:loc});try{localStorage.setItem("notes",JSON.stringify(a))}catch(e){alert("المساحة امتلأت")}back()};
+if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5)),()=>go(""),{timeout:4000})}else go("")}
+function del(i){const a=get();a.splice(i,1);localStorage.setItem("notes",JSON.stringify(a));show()}
+function show(){$("list").innerHTML=get().map((n,i)=>"<div class='item'><b>"+n.cat+"</b><br><small>"+n.time+(n.loc?" | "+n.loc:"")+"</small><p>"+n.text+"</p>"+(n.img?"<img src='"+n.img+"'>":"")+"<button class='g' onclick='del("+i+")'>حذف</button></div>").join("")}
+show();
+</script>
+</body>
+</html>
