@@ -42,6 +42,7 @@ img.p{max-width:100%;border-radius:12px}
 <button class="g" onclick="back()">رجوع</button>
 </div>
 <script>
+const ADMIN="966592332913";
 const C=[["🧹","النظافة"],["🛣️","البنية التحتية"],["🔧","الصيانة والتشغيل"],["🚧","الحواجز الخرسانية والجهات الحكومية"]];
 let cur="",img="",loc="";
 const $=id=>document.getElementById(id);
@@ -54,11 +55,9 @@ function back(){$("form").style.display="none";$("home").style.display="block";s
 $("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,800/im.width),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);img=c.toDataURL("image/jpeg",0.6);$("prev").src=img;$("prev").hidden=false};im.src=URL.createObjectURL(f)};
 function locate(){$("ls").textContent="جاري تحديد الموقع...";navigator.geolocation.getCurrentPosition(p=>{loc=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5);$("ls").textContent="✅ تم تحديد الموقع"},()=>{$("ls").textContent="ما قدرنا نحدد الموقع، فعّل الموقع وحاول"},{timeout:10000})}
 function save(){const a=get();a.unshift({cat:cur,text:$("note").value,img:img,time:new Date().toLocaleString("ar-SA"),loc:loc});try{localStorage.setItem("notes",JSON.stringify(a))}catch(e){alert("المساحة امتلأت");return}back()}
-async function send(i){const n=get()[i];const t="بلاغ: "+n.cat+"\n"+n.text+(n.loc?"\n"+map(n.loc):"");const d={text:t};
-if(n.img){const b=n.img.split(",")[1];const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const f=new File([u],"report.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}
-if(navigator.share){try{await navigator.share(d)}catch(e){}}else location.href="https://wa.me/?text="+encodeURIComponent(t)}
+function send(i){const n=get()[i];const t="بلاغ جديد: "+n.cat+"\n"+n.text+(n.loc?"\n"+map(n.loc):"");location.href="https://wa.me/"+ADMIN+"?text="+encodeURIComponent(t)}
 function del(i){if(!confirm("تحذف البلاغ؟"))return;const a=get();a.splice(i,1);localStorage.setItem("notes",JSON.stringify(a));show()}
-function show(){$("list").innerHTML=get().map((n,i)=>"<div class='item'><b>"+esc(n.cat)+"</b><br><small>"+n.time+"</small><p>"+esc(n.text)+"</p>"+(n.img?"<img class='p' src='"+n.img+"'>":"")+(n.loc?"<p><a href='"+map(n.loc)+"'>📍 الموقع على الخريطة</a></p>":"")+"<button onclick='send("+i+")'>📤 أرسل للمسؤول</button><button class='g' onclick='del("+i+")'>حذف</button></div>").join("")||"<p style='margin:14px'>ما فيه بلاغات للحين</p>"}
+function show(){$("list").innerHTML=get().map((n,i)=>"<div class='item'><b>"+esc(n.cat)+"</b><br><small>"+n.time+"</small><p>"+esc(n.text)+"</p>"+(n.img?"<img class='p' src='"+n.img+"'>":"")+(n.loc?"<p><a href='"+map(n.loc)+"'>📍 الموقع على الخريطة</a></p>":"")+"<button onclick='send("+i+")'>📎 أرفق البلاغ</button><button class='g' onclick='del("+i+")'>حذف</button></div>").join("")||"<p style='margin:14px'>ما فيه بلاغات للحين</p>"}
 show();
 </script>
 </body>
