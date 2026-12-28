@@ -1,101 +1,6 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>عين الميدان</title>
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<style>
-body{font-family:sans-serif;margin:0;background:#eef2f8;color:#10233f}
-header{background:linear-gradient(135deg,#0b3d91,#061a3a);color:#fff;padding:18px;display:flex;align-items:center;gap:12px;border-radius:0 0 22px 22px}
-header img{width:46px;height:46px}
-h1{margin:0;font-size:22px}
-h3{margin:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
-.cat{background:#fff;border-radius:18px;padding:20px 8px;text-align:center;box-shadow:0 4px 12px #0b3d9122}
-.cat span{display:block;font-size:38px;margin-bottom:6px}
-#form{display:none;padding:14px}
-textarea{width:100%;height:100px;font-size:16px;box-sizing:border-box;border-radius:12px;border:1px solid #bcc8da;padding:10px}
-button,.btn{display:block;box-sizing:border-box;text-align:center;font-size:17px;padding:14px;margin:8px 0;width:100%;border-radius:14px;border:0;background:#0b3d91;color:#fff}
-.gold{background:#f59e0b;color:#061a3a}
-.g{background:#6b7789}
-img.p{max-width:100%;border-radius:12px}
-.item{background:#fff;margin:10px 14px;padding:12px;border-radius:14px}
-#land{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#061a3a 0%,#0b3d91 30%,#ffffff 100%);text-align:center}
-#land img{width:110px;height:110px}
-#land h1{color:#fff;font-size:34px;margin:12px 0 40px}
-#land button{width:80%;max-width:320px;font-size:22px;padding:18px;box-shadow:0 6px 18px #0b3d9155}
-#login,#main{display:none}
-#login{padding:14px}
-#login input{width:100%;box-sizing:border-box;font-size:17px;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #bcc8da}
-#msg{text-align:center;color:#b42318;min-height:24px}
-#out{width:auto;margin:0;margin-inline-start:auto;padding:8px 12px;font-size:14px;background:#ffffff2e}
-#cnt{font-size:13px;color:#6b7789;text-align:left}
-</style>
-</head>
-<body>
-
-<div id="land">
-<img src="icon.svg" alt="">
-<h1>عين الميدان</h1>
-<button id="newrep" class="gold">📝 بلاغ جديد</button>
-</div>
-
-<div id="login">
-<h2 style="text-align:center">سجّل دخول للإبلاغ</h2>
-<input id="email" type="email" placeholder="الإيميل" autocomplete="email" dir="ltr">
-<input id="pass" type="password" placeholder="الباسورد (6 خانات أو أكثر)" autocomplete="current-password" dir="ltr">
-<button id="in">تسجيل دخول</button>
-<button id="up" class="gold">إنشاء حساب جديد</button>
-<button id="lback" class="g">رجوع</button>
-<div id="msg"></div>
-</div>
-
-<div id="main">
-<header><img src="icon.svg" alt=""><h1>عين الميدان</h1><button id="out">خروج</button></header>
-<div id="home">
-<div class="grid" id="cats"></div>
-<h3>📋 قائمة البلاغات</h3>
-<div id="list"></div>
-</div>
-<div id="form">
-<h2 id="ct"></h2>
-<label class="btn gold">📷 صوّر المشكلة<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
-<img id="prev" class="p" hidden>
-<button onclick="locate()">📍 تحديد الموقع</button>
-<div id="ls"></div>
-<textarea id="note" maxlength="400" placeholder="اكتب وصف المشكلة (حتى 400 حرف)"></textarea>
-<div id="cnt">0 / 400</div>
-<button class="gold" onclick="save()">حفظ البلاغ</button>
-<button class="g" onclick="back()">رجوع</button>
-</div>
-</div>
-
-<script>
-const ADMIN="966592332913";
-const C=[["🧹","النظافة"],["🛣️","البنية التحتية"],["🔧","الصيانة والتشغيل"],["🚧","الحواجز الخرسانية والجهات الحكومية"]];
-let cur="",img="",loc="";
-const $=id=>document.getElementById(id);
-const get=()=>JSON.parse(localStorage.getItem("notes")||"[]");
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const map=l=>"https://maps.google.com/?q="+l;
-C.forEach(c=>{const d=document.createElement("div");d.className="cat";d.innerHTML="<span>"+c[0]+"</span>"+c[1];d.onclick=()=>openForm(c[1]);$("cats").appendChild(d)});
-$("note").oninput=()=>{$("cnt").textContent=$("note").value.length+" / 400"};
-function openForm(n){cur=n;img=loc="";$("ct").textContent=n;$("note").value=$("photo").value=$("ls").textContent="";$("cnt").textContent="0 / 400";$("prev").hidden=true;$("home").style.display="none";$("form").style.display="block"}
-function back(){$("form").style.display="none";$("home").style.display="block";show()}
-$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,800/im.width),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);img=c.toDataURL("image/jpeg",0.6);$("prev").src=img;$("prev").hidden=false};im.src=URL.createObjectURL(f)};
-function locate(){$("ls").textContent="جاري تحديد الموقع...";navigator.geolocation.getCurrentPosition(p=>{loc=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5);$("ls").textContent="✅ تم تحديد الموقع"},()=>{$("ls").textContent="ما قدرنا نحدد الموقع، فعّل الموقع وحاول"},{timeout:10000})}
-function save(){const a=get();a.unshift({cat:cur,text:$("note").value.slice(0,400),img:img,time:new Date().toLocaleString("ar-SA"),loc:loc});try{localStorage.setItem("notes",JSON.stringify(a))}catch(e){alert("المساحة امتلأت");return}back()}
-function send(i){const n=get()[i];const t="بلاغ جديد: "+n.cat+"\n"+n.text+(n.loc?"\n"+map(n.loc):"");location.href="https://wa.me/"+ADMIN+"?text="+encodeURIComponent(t)}
-function del(i){if(!confirm("تحذف البلاغ؟"))return;const a=get();a.splice(i,1);localStorage.setItem("notes",JSON.stringify(a));show()}
-function show(){$("list").innerHTML=get().map((n,i)=>"<div class='item'><b>"+esc(n.cat)+"</b><br><small>"+n.time+"</small><p>"+esc(n.text)+"</p>"+(n.img?"<img class='p' src='"+n.img+"'>":"")+(n.loc?"<p><a href='"+map(n.loc)+"'>📍 الموقع على الخريطة</a></p>":"")+"<button onclick='send("+i+")'>📎 أرفق البلاغ</button><button class='g' onclick='del("+i+")'>حذف</button></div>").join("")||"<p style='margin:14px'>ما فيه بلاغات للحين</p>";}
-show();
-</script>
-
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 const auth=getAuth(initializeApp({
 apiKey:"AIzaSyCnLn_VnyOz1aRTtjVQjhKUs9lL4Ob4gLU",
 authDomain:"eys-almydan.firebaseapp.com",
@@ -105,16 +10,27 @@ messagingSenderId:"369113613578",
 appId:"1:369113613578:web:80aad4d805e3de562fa6f3"
 }));
 const $=id=>document.getElementById(id);
-const errors={"auth/invalid-email":"الإيميل غير صحيح","auth/missing-password":"اكتب الباسورد","auth/weak-password":"الباسورد قصير، لازم 6 خانات أو أكثر","auth/email-already-in-use":"هذا الإيميل له حساب، اضغط تسجيل دخول","auth/invalid-credential":"الإيميل أو الباسورد غلط","auth/operation-not-allowed":"فعّل Email/Password في Firebase"};
+const errors={"auth/invalid-email":"الإيميل غير صحيح","auth/missing-password":"اكتب الباسورد","auth/weak-password":"الباسورد قصير، لازم 6 خانات أو أكثر","auth/email-already-in-use":"هذا الإيميل له حساب، اضغط تسجيل دخول","auth/invalid-credential":"الإيميل أو الباسورد غلط","auth/operation-not-allowed":"فعّل Email/Password في Firebase","auth/too-many-requests":"محاولات كثيرة، انتظر شوي"};
 function view(v){$("land").style.display=v=="land"?"flex":"none";$("login").style.display=v=="login"?"block":"none";$("main").style.display=v=="main"?"block":"none"}
-$("newrep").onclick=()=>view(auth.currentUser?"main":"login");
+$("newrep").onclick=()=>view(auth.currentUser&&auth.currentUser.emailVerified?"main":"login");
 $("lback").onclick=()=>view("land");
-async function go(fn){$("msg").textContent="لحظة...";try{await fn(auth,$("email").value.trim(),$("pass").value);$("msg").textContent=""}catch(e){$("msg").textContent=errors[e.code]||"صار خطأ: "+e.code}}
-$("in").onclick=()=>go(signInWithEmailAndPassword);
-$("up").onclick=()=>go(createUserWithEmailAndPassword);
+async function go(isSignIn){
+$("msg").textContent="لحظة...";
+try{
+const f=isSignIn?signInWithEmailAndPassword:createUserWithEmailAndPassword;
+const c=await f(auth,$("email").value.trim(),$("pass").value);
+if(!isSignIn){await sendEmailVerification(c.user);await signOut(auth);$("msg").style.color="#1f7a3d";$("msg").textContent="أرسلنا رابط تفعيل لإيميلك. افتحه (شوف الرسائل المزعجة Spam) وبعدها سجّل دخول";return}
+if(!c.user.emailVerified){await signOut(auth);$("msg").style.color="#b42318";$("msg").textContent="فعّل إيميلك أول من الرابط اللي وصلك";return}
+$("msg").textContent="";
+}catch(e){$("msg").style.color="#b42318";$("msg").textContent=errors[e.code]||"صار خطأ: "+e.code}
+}
+$("in").onclick=()=>go(true);
+$("up").onclick=()=>go(false);
 $("out").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{$("pass").value="";if(u){if($("login").style.display=="block")view("main")}else{view("land")}});
+onAuthStateChanged(auth,u=>{
+$("pass").value="";
+if(u&&u.emailVerified){if($("login").style.display=="block")view("main")}
+else if(!u&&$("main").style.display=="block")view("land");
+});
 view("land");
 </script>
-</body>
-</html>
